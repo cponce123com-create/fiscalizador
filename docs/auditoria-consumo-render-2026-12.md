@@ -1,13 +1,21 @@
 # Auditoría: consumo de Render — diciembre de 2026
 
-## Causa
+## Qué se agotó
 
-`components/publico/contexto-local.tsx` (clima y dólar de la cabecera, presente en todas las
-páginas públicas) consultaba `/api/contexto` de forma indefinida: cada 15 minutos si todo iba
-bien y **cada 35 segundos** si faltaba el clima o el dólar, también con la pestaña oculta.
-Render Free se suspende tras 15 minutos sin tráfico, así que una pestaña olvidada bastaba para
-mantenerlo encendido. Las 750 horas mensuales se comparten entre todos los servicios gratuitos
-del espacio de trabajo.
+El aviso de Render fue por **ancho de banda** (5 GB al mes en el plan gratuito), no por horas. Las
+dos cuotas se comparten entre todos los servicios gratuitos del espacio de trabajo.
+
+## Qué encontró la auditoría en este repositorio
+
+`components/publico/contexto-local.tsx` (clima y dólar de la cabecera) consultaba `/api/contexto`
+sin fin: cada 15 minutos si todo iba bien y cada 35 segundos si faltaba un dato, también con la
+pestaña oculta. Eso impide que Render se suspenda y gasta **horas**. En ancho de banda pesa poco:
+unos 3 MB al día por pestaña abierta (respuesta de cerca de 1,2 KB).
+
+El ancho de banda de Fiscalizador se iba en precargas de enlaces, logos y fotos de hasta 1200 px, y
+descargas de originales sin límite. Una primera visita a la portada pesaba 422 KB: harían falta unas
+11.500 al mes para agotar los 5 GB. Por eso es probable que el gasto principal esté en otro servicio
+del mismo espacio de trabajo. Se confirma en Render, en Metrics → Outbound Bandwidth de cada uno.
 
 ## Medición
 
