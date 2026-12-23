@@ -1,6 +1,6 @@
 import { Compartir } from './compartir';
 import { imagenCompartida, resumenGastos } from '@/lib/compartir';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Coins, Utensils } from 'lucide-react';
 import type { GastoAlimentacionGestion } from '@/lib/alimentacion';
 import { formatearMonto } from '@/lib/utils';

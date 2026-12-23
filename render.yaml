@@ -22,17 +22,27 @@ services:
     branch: main
     autoDeploy: true
 
+    # Cambiar documentación, pruebas o scrapers no gasta minutos de compilación.
+    buildFilter:
+      ignoredPaths:
+        - "**/*.md"
+        - docs/**
+        - scrapers/**
+        - tests/**
+        - .github/**
+
     # `npm ci` (no `npm install`): instala exactamente lo que dice el lockfile.
     # El `postinstall` del package.json ejecuta `prisma generate`, así que el
     # cliente queda listo para el build.
     buildCommand: npm ci && npm run build
 
-    # En Render Free no existe preDeployCommand. `npm start` aplica las migraciones
-    # pendientes antes de iniciar Next.js. El plan gratuito mantiene una sola
-    # instancia, y Prisma registra cada migración aplicada en PostgreSQL.
+    # En Render Free no existe preDeployCommand. `npm run build` aplica las migraciones
+    # pendientes al terminar (scripts/migrar-al-desplegar.mjs): una vez por despliegue y
+    # no cada vez que el servicio despierta.
     startCommand: npm start
 
-    # Comprueba la base de datos de verdad (ver app/api/health/route.ts).
+    # Render la consulta cada pocos segundos: no toca la base de datos, para que Neon
+    # pueda suspenderse. El diagnóstico completo es /api/health?detalle=1.
     healthCheckPath: /api/health
 
     envVars:
@@ -98,9 +108,15 @@ services:
 #
 # PLAN GRATUITO
 #   El Blueprint usa `plan: free`, no declara discos ni preDeployCommand.
-#   Los originales persisten en Cloudinary y las migraciones se ejecutan al
-#   arrancar mediante el script `npm start`. El servicio se suspende tras un
-#   periodo de inactividad, por lo que el primer acceso puede ser más lento.
+#   Los originales persisten en Cloudinary y las migraciones se ejecutan al final de
+#   la compilación. El servicio se suspende tras 15 minutos sin tráfico, por lo que el
+#   primer acceso puede ser más lento.
+#
+# CUOTAS DEL PLAN GRATUITO
+#   Las horas (750 al mes) y el ancho de banda se comparten entre TODOS los servicios
+#   gratuitos del espacio de trabajo. Ninguna página debe consultar al servidor de forma
+#   periódica: una sola pestaña olvidada impediría que el servicio se suspenda.
+#   Ver docs/auditoria-consumo-render-2026-12.md.
 #
 # APLICAR EL SEED UNA VEZ
 #   En una base vacía hay que ejecutar `npm run db:seed` una vez (Shell de Render

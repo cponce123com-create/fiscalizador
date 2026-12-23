@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Download, FileSpreadsheet, Database } from 'lucide-react';
 import { tituloLibro } from '@/lib/book-download';
 import { coberturaLibros, estadoLibro, libroImportado, MESES_LIBROS } from '@/lib/source-books';

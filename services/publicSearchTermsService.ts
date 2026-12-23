@@ -1,4 +1,7 @@
+import { conCache } from '@/lib/cache-datos';
 import { prisma } from '@/lib/prisma';
+import { buscarNombreProveedor } from '@/lib/busqueda-nombres';
+import { palabrasBusqueda } from '@/lib/busqueda-ordenes';
 import { normalizeKey } from '@/services/normalization';
 
 function terminoValido(texto: string) {
@@ -8,10 +11,27 @@ function terminoValido(texto: string) {
   return { displayTerm, normalizedTerm };
 }
 
+/**
+ * ¿El término aparece en algún proveedor o descripción de los libros?
+ *
+ * Los términos más usados se publican en la portada. Sin esta comprobación, cualquiera
+ * podía enviar un texto inventado —por ejemplo, una acusación con nombre y apellido— y
+ * hacerlo aparecer en el portal como «búsqueda de la comunidad».
+ */
+async function existeEnLosLibros(texto: string): Promise<boolean> {
+  const palabras = palabrasBusqueda(texto);
+  if (!palabras.length) return false;
+  const [proveedor, orden] = await Promise.all([
+    prisma.supplier.findFirst({ where: { OR: [buscarNombreProveedor(texto), ...(/^\d{3,11}$/.test(texto) ? [{ ruc: { contains: texto } }] : [])] }, select: { id: true } }),
+    prisma.order.findFirst({ where: { importBatch: { isCurrent: true }, AND: palabras.map(p => ({ descriptionSearch: { contains: p } })) }, select: { id: true } }),
+  ]);
+  return Boolean(proveedor || orden);
+}
+
 /** Registra solo un contador agregado; no asocia la consulta con una persona. */
 export async function registrarBusquedaPublica(texto: string) {
   const termino = terminoValido(texto);
-  if (!termino) return false;
+  if (!termino || !await existeEnLosLibros(termino.displayTerm)) return false;
   await prisma.publicSearchTerm.upsert({
     where: { normalizedTerm: termino.normalizedTerm },
     create: termino,
@@ -20,7 +40,7 @@ export async function registrarBusquedaPublica(texto: string) {
   return true;
 }
 
-export async function busquedasPopulares(limite = 6): Promise<string[]> {
+async function consultarBusquedasPopulares(limite = 6): Promise<string[]> {
   const filas = await prisma.publicSearchTerm.findMany({
     orderBy: [{ uses: 'desc' }, { lastUsedAt: 'desc' }],
     take: Math.min(10, Math.max(1, limite)),
@@ -28,3 +48,4 @@ export async function busquedasPopulares(limite = 6): Promise<string[]> {
   });
   return filas.map(fila => fila.displayTerm);
 }
+export const busquedasPopulares = conCache('busquedasPopulares', consultarBusquedasPopulares);

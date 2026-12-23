@@ -1,3 +1,4 @@
+import { conCache } from '@/lib/cache-datos';
 import { Prisma } from '@/lib/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { decimalMonetario } from '@/lib/decimal';
@@ -18,7 +19,7 @@ function coincide(categoria: CategoriaGasto) {
 export type GastoCategoriaGestion = GastoAlimentacionGestion & { categoria: string };
 
 /** Las últimas tres gestiones iniciadas; los periodos futuros no desplazan la comparación. */
-export async function gastosPorCategoriaGestion(
+async function consultarGastosPorCategoriaGestion(
   municipalityId = MUNICIPALIDAD_DEFAULT_ID,
 ): Promise<GastoCategoriaGestion[]> {
   const valores = Prisma.join(categoriasGasto.map(c => Prisma.sql`(${c.id}, ${c.patrones[0]}, ${c.patrones[1]}, ${c.excluir})`));
@@ -75,6 +76,7 @@ export async function gastosPorCategoriaGestion(
   `;
   return filas.map(f => ({ ...f, considerado: decimalMonetario(f.considerado) }));
 }
+export const gastosPorCategoriaGestion = conCache('gastosPorCategoriaGestion', consultarGastosPorCategoriaGestion);
 
 /** Mismo criterio que la tarjeta: permite auditar cada orden que forma la comparación. */
 export async function listarOrdenesCategoria(categoria: CategoriaGasto, filtros: Filtros): Promise<ResultadoPaginado<FilaOrdenListado>> {

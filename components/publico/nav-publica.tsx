@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { BarChart3, Home, ListChecks, Trophy, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';

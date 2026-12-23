@@ -10,11 +10,11 @@ describe('respuesta pública de clima y dólar', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect((await response.json()).dolar).toBeNull();
   });
-  it('cachea brevemente los datos válidos y devuelve compra, venta y fecha sin alterarlos', async () => {
+  it('cachea 15 minutos los datos válidos y devuelve compra, venta y fecha sin alterarlos', async () => {
     const dato = { clima: null, dolar: { compra: '3.431', venta: '3.437', fecha: '2026-10-06', fuente: 'BCRP' } };
     mocks.contexto.mockResolvedValue(dato);
     const response = await GET();
-    expect(response.headers.get('cache-control')).toBe('public, max-age=60, s-maxage=60');
+    expect(response.headers.get('cache-control')).toBe('public, max-age=900, s-maxage=900');
     expect(await response.json()).toEqual(dato);
   });
 });

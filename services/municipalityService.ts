@@ -1,3 +1,4 @@
+import { conCache } from '@/lib/cache-datos';
 import { MUNICIPALIDAD_DEFAULT_ID, MUNICIPALIDAD_DEFAULT_SLUG, type MunicipalidadActiva } from '@/lib/municipalidad';
 import { prisma } from '@/lib/prisma';
 import { ErrorDeNegocio, NoEncontrado } from '@/lib/errors';
@@ -6,7 +7,7 @@ import { registrarAuditoria } from '@/services/auditService';
 import { CATEGORIAS_ENTIDAD_PUBLICA, type CategoriaEntidadPublica } from '@/lib/entidad-publica';
 import { cache } from 'react';
 
-export const municipalidadPorDefecto = cache(async function municipalidadPorDefecto(): Promise<MunicipalidadActiva> {
+export const municipalidadPorDefecto = cache(conCache('municipalidadPorDefecto', async function municipalidadPorDefecto(): Promise<MunicipalidadActiva> {
   const entidad =
     (await prisma.municipality.findFirst({
       where: { isDefault: true, isActive: true },
@@ -29,9 +30,9 @@ export const municipalidadPorDefecto = cache(async function municipalidadPorDefe
     tipoEntidad: entidad?.entityType ?? 'DISTRITAL',
     categoria: entidad?.entityCategory ?? 'MUNICIPALIDAD',
   };
-});
+}));
 
-export const listarMunicipalidadesActivas = cache(async function listarMunicipalidadesActivas(): Promise<MunicipalidadActiva[]> {
+export const listarMunicipalidadesActivas = cache(conCache('listarMunicipalidadesActivas', async function listarMunicipalidadesActivas(): Promise<MunicipalidadActiva[]> {
   const entidades = await prisma.municipality.findMany({
     where: { isActive: true },
     orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
@@ -51,9 +52,9 @@ export const listarMunicipalidadesActivas = cache(async function listarMunicipal
     tipoEntidad: entidad.entityType,
     categoria: entidad.entityCategory,
   }));
-});
+}));
 
-export const municipalidadActivaDesdeSlug = cache(async function municipalidadActivaDesdeSlug(slug: string | null | undefined): Promise<MunicipalidadActiva> {
+export const municipalidadActivaDesdeSlug = cache(conCache('municipalidadActivaDesdeSlug', async function municipalidadActivaDesdeSlug(slug: string | null | undefined): Promise<MunicipalidadActiva> {
   if (!slug || slug === MUNICIPALIDAD_DEFAULT_SLUG) return municipalidadPorDefecto();
 
   const entidad = await prisma.municipality.findFirst({
@@ -73,9 +74,9 @@ export const municipalidadActivaDesdeSlug = cache(async function municipalidadAc
     tipoEntidad: entidad.entityType,
     categoria: entidad.entityCategory,
   };
-});
+}));
 
-export async function idMunicipalidadDesdeSlug(slug: string | null | undefined): Promise<string> {
+export const idMunicipalidadDesdeSlug = cache(async function idMunicipalidadDesdeSlug(slug: string | null | undefined): Promise<string> {
   if (!slug || slug === MUNICIPALIDAD_DEFAULT_SLUG) return MUNICIPALIDAD_DEFAULT_ID;
 
   const entidad = await prisma.municipality.findFirst({
@@ -84,7 +85,7 @@ export async function idMunicipalidadDesdeSlug(slug: string | null | undefined):
   });
 
   return entidad?.id ?? MUNICIPALIDAD_DEFAULT_ID;
-}
+});
 
 export async function asegurarMunicipalidadActiva(id: string | null | undefined): Promise<string> {
   if (!id || id === MUNICIPALIDAD_DEFAULT_ID) return MUNICIPALIDAD_DEFAULT_ID;

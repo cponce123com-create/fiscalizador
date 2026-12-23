@@ -30,16 +30,21 @@ paths:
       tags: [salud]
       summary: Estado del servicio
       description: |
-        Comprueba de verdad la base de datos. Lo usa el health check de Render: si la
-        base no responde devuelve 503, que Render interpreta como servicio no sano.
+        Sin parámetros confirma que Next.js responde y no consulta la base de datos: es
+        el health check de Render. Con `detalle=1` comprueba de verdad la base y el
+        almacenamiento, y devuelve 503 si la base no responde.
+      parameters:
+        - name: detalle
+          in: query
+          schema: { type: string, enum: ['1'] }
       responses:
         '200':
-          description: La base responde.
+          description: El servicio responde; con `detalle=1`, también la base.
           content:
             application/json:
               schema:
                 type: object
-                required: [ok, base]
+                required: [ok]
                 properties:
                   ok: { type: boolean, const: true }
                   base: { type: string, const: accesible }

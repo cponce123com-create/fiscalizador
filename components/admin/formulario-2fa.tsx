@@ -1,7 +1,7 @@
 'use client';
 
 import { KeyRound } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { useActionState } from 'react';
 
 import { activarSegundoFactor, type Estado2fa } from '@/app/admin/2fa/actions';

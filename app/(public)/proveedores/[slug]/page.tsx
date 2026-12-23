@@ -8,7 +8,7 @@ import { datosPublicosProveedor, fuentesPublicasProveedor } from '@/lib/perfil-p
 import type { Metadata } from 'next';
 import { Building2 } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { notFound } from 'next/navigation';
 
 import { GraficoBarras, type BarraGrafico } from '@/components/publico/grafico-barras';

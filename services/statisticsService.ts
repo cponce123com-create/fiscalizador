@@ -1,3 +1,5 @@
+import { cache } from 'react';
+import { conCache } from '@/lib/cache-datos';
 import { buscarNombreProveedor } from '@/lib/busqueda-nombres';
 import { coincideProveedor } from '@/lib/busqueda-nombres-sql';
 import { palabrasBusqueda, gruposBusquedaOrdenes, paginasPorGrupo } from '@/lib/busqueda-ordenes';
@@ -60,7 +62,7 @@ export type ResumenGeneral = {
   ultimoPeriodo: string | null;
 };
 
-export async function resumenGeneral(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<ResumenGeneral> {
+async function consultarResumenGeneral(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<ResumenGeneral> {
   const [
     ordenes,
     anuladas,
@@ -117,6 +119,7 @@ export async function resumenGeneral(municipalityId = MUNICIPALIDAD_DEFAULT_ID):
     ultimoPeriodo: cobertura?.ultimo ?? null,
   };
 }
+export const resumenGeneral = conCache('resumenGeneral', consultarResumenGeneral);
 
 // =============================================================================
 // Ranking de proveedores
@@ -141,7 +144,7 @@ export type FilaRanking = {
  * Agrupa órdenes vigentes por proveedor dentro de la gestión seleccionada. Sin
  * filtro (o con «todas») combina las gestiones; el peso usa el mismo conjunto.
  */
-export async function rankingProveedores(
+async function consultarRankingProveedores(
   limite = 15,
   gestionId: string | null = null,
   tipoRuc: '10' | '20' | null = null,
@@ -211,6 +214,7 @@ export async function rankingProveedores(
     peso: porcentaje(Number(fila.considerado), totalConsiderado),
   }));
 }
+export const rankingProveedores = conCache('rankingProveedores', consultarRankingProveedores);
 
 // =============================================================================
 // Evolución
@@ -260,13 +264,15 @@ async function seriePorPeriodo(
   }));
 }
 
-export function evolucionMensual(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<PuntoEvolucion[]> {
+function consultarEvolucionMensual(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<PuntoEvolucion[]> {
   return seriePorPeriodo('YYYY-MM', municipalityId);
 }
+export const evolucionMensual = conCache('evolucionMensual', consultarEvolucionMensual);
 
-export function evolucionAnual(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<PuntoEvolucion[]> {
+function consultarEvolucionAnual(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<PuntoEvolucion[]> {
   return seriePorPeriodo('YYYY', municipalityId);
 }
+export const evolucionAnual = conCache('evolucionAnual', consultarEvolucionAnual);
 
 // =============================================================================
 // Gasto por gestión
@@ -352,7 +358,7 @@ export type FilaComparativa = {
  * Los tres montos van separados por la misma razón que en el resto del portal: una
  * orden anulada se cuenta, pero no suma al considerado.
  */
-export async function comparativaPorGestion(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<FilaComparativa[]> {
+async function consultarComparativaPorGestion(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<FilaComparativa[]> {
   const configuracion = await configuracionComparacion(municipalityId);
   if (configuracion.modo === 'ROLLING_YEARS') {
     const filas = await prisma.$queryRaw<Array<{ gestion: string; ordenes: number; anuladas: number; proveedores: number; registrado: string; anulado: string; considerado: string; promedio: string }>>`
@@ -429,6 +435,7 @@ export async function comparativaPorGestion(municipalityId = MUNICIPALIDAD_DEFAU
     };
   });
 }
+export const comparativaPorGestion = conCache('comparativaPorGestion', consultarComparativaPorGestion);
 
 // =============================================================================
 // Concentración del gasto
@@ -460,7 +467,7 @@ export type ConcentracionGasto = {
  * la página. Hacerlos dinámicos obligaría a componer SQL con `IN`, que es justo lo
  * que este módulo evita.
  */
-export async function concentracionGasto(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<ConcentracionGasto> {
+async function consultarConcentracionGasto(municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<ConcentracionGasto> {
   const filas = await prisma.$queryRaw<
     Array<{
       totalProveedores: number;
@@ -527,6 +534,7 @@ export async function concentracionGasto(municipalityId = MUNICIPALIDAD_DEFAULT_
     }),
   };
 }
+export const concentracionGasto = conCache('concentracionGasto', consultarConcentracionGasto);
 
 // =============================================================================
 // Tipos de contratación
@@ -978,7 +986,7 @@ async function listarOrdenesConTextoCompleto(filtros: Filtros): Promise<Resultad
 }
 
 /** Solo gestiones con órdenes vigentes y publicadas; nunca un periodo vacío futuro. */
-export async function periodosDelRanking(filtros?: Partial<Pick<Filtros, 'municipalidadSlug'>> & { municipalityId?: string }): Promise<{ id: string; nombre: string }[]> {
+async function consultarPeriodosDelRanking(filtros?: Partial<Pick<Filtros, 'municipalidadSlug'>> & { municipalityId?: string }): Promise<{ id: string; nombre: string }[]> {
   const municipalityId = filtros?.municipalityId ?? await idMunicipalidadDesdeSlug(filtros?.municipalidadSlug);
   const filas = await prisma.$queryRaw<Array<{ id: string; nombre: string }>>`
     SELECT g.id, g.name AS nombre FROM "ManagementPeriod" g
@@ -990,9 +998,10 @@ export async function periodosDelRanking(filtros?: Partial<Pick<Filtros, 'munici
   `;
   return filas;
 }
+export const periodosDelRanking = conCache('periodosDelRanking', consultarPeriodosDelRanking);
 
 /** Opciones de los desplegables de filtro. */
-export async function opcionesDeFiltros(filtros?: Pick<Filtros, 'municipalidadSlug'>): Promise<{
+async function consultarOpcionesDeFiltros(filtros?: Pick<Filtros, 'municipalidadSlug'>): Promise<{
   anios: number[];
   gestiones: { id: string; nombre: string }[];
   tiposOrden: { id: string; etiqueta: string }[];
@@ -1025,6 +1034,7 @@ export async function opcionesDeFiltros(filtros?: Pick<Filtros, 'municipalidadSl
     estados: estados.map((e) => ({ id: e.id, etiqueta: e.label })),
   };
 }
+export const opcionesDeFiltros = conCache('opcionesDeFiltros', consultarOpcionesDeFiltros);
 
 // =============================================================================
 // Proveedores
@@ -1179,7 +1189,7 @@ export type PerfilProveedor = {
  * porque es lo que la sección 14 del pliego exige dejar claro: una orden anulada
  * existe y se muestra, pero no suma.
  */
-export async function perfilProveedor(slug: string, municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<PerfilProveedor | null> {
+export const perfilProveedor = cache(async function perfilProveedor(slug: string, municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<PerfilProveedor | null> {
   const proveedor = await prisma.supplier.findUnique({
     where: { slug },
     select: { id: true, ruc: true, name: true, slug: true, supplierType: true, photoUrl: true },
@@ -1287,7 +1297,7 @@ export async function perfilProveedor(slug: string, municipalityId = MUNICIPALID
     porAnio: mapear(anio),
     porMes: mapear(mes),
   };
-}
+});
 
 // =============================================================================
 // Ranking

@@ -38,14 +38,23 @@ librería.
 
 ### `GET /api/health`
 
-Sin autenticación. Lo usa el health check de Render.
+Sin autenticación. Lo usa el health check de Render, cada pocos segundos. Solo confirma
+que Next.js responde: **no consulta la base de datos**, para que Neon pueda suspenderse y
+para que una caída de Neon no provoque reinicios en bucle.
 
-Consulta la base de datos de verdad: si solo devolviera 200 sin consultar nada,
-reportaría "sano" aunque PostgreSQL estuviera caído y Render no reiniciaría el
-servicio cuando hiciera falta.
+Responde siempre `200` con `{ "ok": true, "estado": "encendido" }`.
+
+### `GET /api/health?detalle=1`
+
+Diagnóstico manual. Consulta de verdad PostgreSQL y el almacenamiento (resultado
+reutilizado 15 segundos).
 
 | Respuesta | Cuerpo |
 |---|---|
+| `200` | `{ "ok": true, "base": "accesible", … }` |
+| `503` | `{ "ok": false, "base": "inaccesible", … }` |
+
+---|---|
 | `200` | `{ "ok": true, "base": "accesible" }` |
 | `503` | `{ "ok": false, "base": "inaccesible" }` |
 

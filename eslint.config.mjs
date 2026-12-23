@@ -6,6 +6,12 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   { files: ["browser-extension/seace/*.js"], languageOptions: { globals: { chrome: "readonly", XLSX: "readonly" } } },
+  {
+    // Un `next/link` directo vuelve a activar las precargas (ver components/ui/enlace.tsx).
+    files: ["app/**/*.tsx", "components/**/*.tsx"],
+    ignores: ["components/ui/enlace.tsx"],
+    rules: { "no-restricted-imports": ["error", { paths: [{ name: "next/link", message: "Usa '@/components/ui/enlace': evita precargas que gastan la cuota de Render." }] }] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

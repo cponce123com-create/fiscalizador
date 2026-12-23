@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { ArrowUpRight } from 'lucide-react';
 import { Insignia } from '@/components/ui/data';
 import { formatearFecha, formatearMonto } from '@/lib/utils';

@@ -7,8 +7,11 @@ const CAMBIO = 'https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04639
 const SUNAT = 'https://www.sunat.gob.pe/a/txt/tipoCambio.txt';
 const ESPERA_SUNAT_MS = 8000;
 const ESPERA_BCRP_MS = 12_000;
-const CACHE_CAMBIO_MS = 15 * 60_000;
+// La cotización cambia una vez al día: consultarla cada hora sobra.
+const CACHE_CAMBIO_MS = 60 * 60_000;
+// Tras cada fallo seguido la espera se duplica: 30 s, 1 min, 2 min… hasta 30 min.
 const REINTENTO_CAMBIO_MS = 30_000;
+const REINTENTO_CAMBIO_MAXIMO_MS = 30 * 60_000;
 const RETENCION_CAMBIO_MS = 24 * 60 * 60_000;
 export const FUENTE_CLIMA = 'https://open-meteo.com/';
 export const FUENTE_CAMBIO = 'https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/tipo-de-cambio';
@@ -141,6 +144,7 @@ async function consultar(url: string, esperaMs = 4500, cache = true): Promise<un
 // Solo guarda respuestas interpretadas válidas. No cachear HTML/JSON corrupto como éxito.
 let ultimoCambio: { dato: NonNullable<ContextoLocal['dolar']>; consultado: number } | null = null;
 let siguienteConsulta = 0;
+let fallosSeguidos = 0;
 let consultaPendiente: Promise<ContextoLocal['dolar']> | null = null;
 async function consultarCambio(): Promise<ContextoLocal['dolar']> {
   const anterior = () => ultimoCambio && Date.now() - ultimoCambio.consultado < RETENCION_CAMBIO_MS ? ultimoCambio.dato : null;
@@ -153,6 +157,7 @@ async function consultarCambio(): Promise<ContextoLocal['dolar']> {
       if (dato) {
         ultimoCambio = { dato, consultado: Date.now() };
         siguienteConsulta = Date.now() + CACHE_CAMBIO_MS;
+        fallosSeguidos = 0;
         return dato;
       }
       console.warn('[contexto] SUNAT sin cotización válida; se consulta el respaldo BCRP.');
@@ -164,9 +169,10 @@ async function consultarCambio(): Promise<ContextoLocal['dolar']> {
       if (!dato) throw new Error('Respuesta sin cotización válida');
       ultimoCambio = { dato, consultado: Date.now() };
       siguienteConsulta = Date.now() + CACHE_CAMBIO_MS;
+      fallosSeguidos = 0;
       return dato;
     } catch (error) {
-      siguienteConsulta = Date.now() + REINTENTO_CAMBIO_MS;
+      siguienteConsulta = Date.now() + Math.min(REINTENTO_CAMBIO_MS * 2 ** Math.min(fallosSeguidos++, 10), REINTENTO_CAMBIO_MAXIMO_MS);
       console.warn('[contexto] BCRP no disponible; se conserva el último dato válido si existe.', { tipo: error instanceof Error ? error.name : 'Error' });
       return anterior();
     }

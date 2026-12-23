@@ -1,5 +1,5 @@
 import { buscarNombre } from '@/lib/busqueda-nombres';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { prisma } from '@/lib/prisma';
 import { BusquedaEnVivo } from '@/components/publico/busqueda-en-vivo';
 export const dynamic = 'force-dynamic';

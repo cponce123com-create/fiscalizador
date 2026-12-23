@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { notFound, redirect } from 'next/navigation';
 import { catalogoPrensa } from '@/lib/prensa';
 import { contratacionesPrensa } from '@/services/pressService';

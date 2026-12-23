@@ -1,7 +1,7 @@
 import { ESTADOS_IMPORTADOS } from '@/lib/source-books';
 import type { Metadata } from 'next';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { TarjetaCifra, Tarjeta, TarjetaContenido, TarjetaEncabezado, TarjetaTitulo } from '@/components/ui/card';
 import { Insignia } from '@/components/ui/data';

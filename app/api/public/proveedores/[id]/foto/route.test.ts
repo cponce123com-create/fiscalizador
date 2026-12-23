@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ perfil: vi.fn(), leer: vi.fn() }));
 vi.mock('@/lib/prisma', () => ({ prisma: { supplierProfile: { findUnique: mocks.perfil } } }));
-vi.mock('@/services/privatePhotoStorage', () => ({ leerFotoPrivada: mocks.leer }));
+vi.mock('@/services/fotoPublicaService', () => ({ miniaturaProveedor: mocks.leer }));
 import { GET } from './route';
 
 describe('foto pública del proveedor', () => {
@@ -13,6 +13,8 @@ describe('foto pública del proveedor', () => {
     const response = await GET(new Request('https://portal.test'), contexto);
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, s-maxage=300');
+    const versionada = await GET(new Request('https://portal.test/foto?v=123'), contexto);
+    expect(versionada.headers.get('Cache-Control')).toBe('public, max-age=86400, s-maxage=300');
     expect(await response.text()).toBe('foto');
     expect(mocks.perfil).toHaveBeenCalledWith({ where: { supplierId: 'abc' }, select: { isPublic: true, publication: true, photoKey: true, photoMime: true } });
   });

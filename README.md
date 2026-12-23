@@ -338,16 +338,16 @@ con un formato real. `npm run verify` escribe datos: ejecútalo solo en una base
 ## Despliegue en Render
 
 El [blueprint](render.yaml) configura Node 22, compilación, migraciones, health check
-en `/api/health` y disco persistente en `/var/data` para los originales.
+en `/api/health` y almacenamiento de los originales en Cloudinary.
 
 1. Conecta el repositorio mediante el blueprint y configura las conexiones y secretos.
 2. Añade las tres variables de Cloudinary si utilizarás fotografías y comprueba el
    nombre de la municipalidad y el canal público de correcciones.
 3. En una base nueva, ejecuta el seed para preparar catálogos y la primera cuenta.
-4. Comprueba `/api/health`, el acceso administrativo, una importación y sus descargas.
+4. Comprueba `/api/health?detalle=1`, el acceso administrativo, una importación y sus descargas.
 
-El blueprint declara el plan `starter` y `STORAGE_LOCAL_DIR=/var/data/uploads`.
-`npm start` también aplica las migraciones pendientes antes de iniciar Next.js.
+El blueprint declara el plan `free` y `STORAGE_DRIVER=cloudinary`. En Render, `npm run build`
+aplica las migraciones pendientes al terminar; `npm start` solo inicia Next.js.
 La configuración de desarrollo y pruebas debe usar bases separadas de producción.
 
 ## Arquitectura y comandos
@@ -365,7 +365,7 @@ La configuración de desarrollo y pruebas debe usar bases separadas de producci�
 | Comando | Propósito |
 | :--- | :--- |
 | `npm run dev` | Desarrollo local. |
-| `npm run build` / `npm start` | Compilar / aplicar migraciones e iniciar en producción. |
+| `npm run build` / `npm start` | Compilar (en Render también aplica migraciones) / iniciar en producción. |
 | `npm run db:generate` | Regenerar el cliente Prisma. |
 | `npm run db:deploy` | Aplicar migraciones existentes. |
 | `npm run db:migrate` | Crear migraciones durante el desarrollo. |

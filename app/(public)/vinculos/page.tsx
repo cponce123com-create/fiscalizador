@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Info, Scale } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { prisma } from '@/lib/prisma';
 
 import {

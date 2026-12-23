@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Users, FileSearch } from 'lucide-react';
 import type { ResultadoBusquedaPublica } from '@/lib/busqueda-publica';
 import { TextoCoincidente } from './texto-coincidente';

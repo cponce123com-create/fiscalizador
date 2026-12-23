@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CloudSun, DollarSign } from 'lucide-react';
+import { combinarContexto, contextoVencido, guardarContexto, leerContextoGuardado, localStorageSeguro } from '@/lib/contexto-guardado';
 import type { ContextoLocal } from '@/services/contextService';
 
 export function IndicadoresLocales() {
@@ -9,34 +10,37 @@ export function IndicadoresLocales() {
   const [terminado, setTerminado] = useState(false);
   useEffect(() => {
     let cancelado = false;
-    let control: AbortController | null = null;
-    let reintento: ReturnType<typeof setTimeout> | undefined;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-    async function consultar() {
-      control = new AbortController();
-      // SUNAT puede tardar 8 s y su respaldo BCRP 12 s; deja margen de red.
-      timeout = setTimeout(() => control?.abort(), 25000);
-      let completo = false;
+    let consultando = false;
+    const control = new AbortController();
+
+    // Una sola consulta al abrir el portal y, como mucho, otra al volver a la pestaña
+    // con el dato vencido. Aquí NO debe haber temporizadores: Render Free se apaga tras
+    // 15 minutos sin tráfico, y una pestaña olvidada que consulta sola lo mantiene
+    // encendido día y noche hasta agotar las 750 horas del mes.
+    async function actualizar() {
+      if (consultando || document.visibilityState === 'hidden') return;
+      const guardado = leerContextoGuardado(localStorageSeguro());
+      if (guardado) { setDatos(guardado.datos); setTerminado(true); }
+      if (guardado && !contextoVencido(guardado, Date.now())) return;
+      consultando = true;
+      let recibido: ContextoLocal | null = null;
       try {
-        const respuesta = await fetch('/api/contexto', { signal: control.signal, cache: 'no-store' });
-        if (!respuesta.ok) throw new Error('Contexto no disponible');
-        const resultado: ContextoLocal = await respuesta.json();
-        if (!cancelado && !control.signal.aborted) {
-          setDatos(resultado);
-          completo = Boolean(resultado?.dolar && resultado?.clima);
-        }
-      } catch { /* Mantener visibles los datos previos mientras se reintenta. */ }
-      finally {
-        clearTimeout(timeout);
-        if (!cancelado) {
-          setTerminado(true);
-          // Recuperarse sin exigir recargar la página; actualizar también datos válidos.
-          reintento = setTimeout(consultar, completo ? 15 * 60_000 : 35_000);
-        }
-      }
+        // SUNAT puede tardar 8 s y su respaldo BCRP 12 s; deja margen de red.
+        const respuesta = await fetch('/api/contexto', { signal: AbortSignal.any([control.signal, AbortSignal.timeout(25_000)]) });
+        if (respuesta.ok) recibido = await respuesta.json();
+      } catch { /* Se conserva el último dato; el fallo también se anota para no insistir. */ }
+      consultando = false;
+      if (cancelado) return;
+      const combinado = combinarContexto(guardado?.datos ?? null, recibido);
+      guardarContexto(localStorageSeguro(), combinado, Date.now(), Boolean(recibido?.clima && recibido?.dolar));
+      setDatos(combinado);
+      setTerminado(true);
     }
-    void consultar();
-    return () => { cancelado = true; clearTimeout(timeout); clearTimeout(reintento); control?.abort(); };
+
+    queueMicrotask(() => void actualizar());
+    const alVolver = () => void actualizar();
+    document.addEventListener('visibilitychange', alVolver);
+    return () => { cancelado = true; control.abort(); document.removeEventListener('visibilitychange', alVolver); };
   }, []);
   const fechaClima = datos?.clima ? new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit' }).format(new Date(datos.clima.fecha)) : '';
   const fechaCambio = datos?.dolar ? datos.dolar.fecha.split('-').reverse().join('/') : '';

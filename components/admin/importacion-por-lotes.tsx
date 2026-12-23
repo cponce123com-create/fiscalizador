@@ -10,7 +10,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { z } from 'zod';
 

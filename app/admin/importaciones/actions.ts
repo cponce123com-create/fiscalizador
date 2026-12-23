@@ -1,5 +1,6 @@
 'use server';
 
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -50,6 +51,7 @@ export async function accionEliminarImportacion(
       borrarProveedoresHuerfanos: datos.borrarProveedores,
     });
 
+    vaciarCacheDatos();
     revalidatePath('/admin/importaciones');
 
     const proveedores =
@@ -88,6 +90,7 @@ export async function accionPublicarOriginal(
       await tx.appSetting.upsert({ where: { key: claveOriginal(id) }, create: { key: claveOriginal(id), value: { publicado } }, update: { value: { publicado } } });
       await registrarAuditoria(tx, { userId: usuario.id, action: 'CHANGE_SETTINGS', entity: 'ImportBatch', entityId: id, metadata: { originalPublicado: publicado } });
     });
+    vaciarCacheDatos();
     revalidatePath('/admin/importaciones');
     revalidatePath('/fuentes');
     return { error: null, ok: publicado ? 'Descarga del original publicada.' : 'Descarga del original desactivada.' };

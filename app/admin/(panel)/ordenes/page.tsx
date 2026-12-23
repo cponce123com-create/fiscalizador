@@ -3,7 +3,7 @@ import { palabrasBusqueda } from '@/lib/busqueda-ordenes';
 import { BusquedaEnVivo } from '@/components/publico/busqueda-en-vivo';
 import type { Metadata } from 'next';
 import { ListOrdered, Search } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { Boton } from '@/components/ui/button';
 import { SelectorMunicipalidad } from '@/components/publico/selector-municipalidad';

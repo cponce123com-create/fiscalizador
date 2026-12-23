@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Prisma } from '@/lib/generated/prisma/client';
 import { Compartir } from './compartir';
 import { imagenCompartida, resumenGastos } from '@/lib/compartir';

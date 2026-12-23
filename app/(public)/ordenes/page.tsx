@@ -6,7 +6,7 @@ import { Paginacion } from '@/components/publico/paginacion';
 import { TablaOrdenes } from '@/components/publico/tabla-ordenes';
 import { Anunciador } from '@/components/ui/anunciador';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { leerFiltros } from '@/lib/filtros';
 import { listarOrdenes, opcionesDeFiltros } from '@/services/statisticsService';
 

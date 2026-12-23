@@ -1,5 +1,5 @@
 import { FileCheck, Search, SlidersHorizontal } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 const pasos = [
   {

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { FileCheck2, FileSpreadsheet, Info, Mail, ShieldCheck, TriangleAlert } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { Aviso } from '@/components/ui/data';
 import { PLAZO_RESPUESTA_DIAS, leerContactoCorrecciones } from '@/lib/contacto';

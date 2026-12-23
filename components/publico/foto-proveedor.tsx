@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { imagenCloudinary } from '@/lib/imagen-cloudinary';
 import { Building2 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -14,6 +15,6 @@ export function FotoProveedor({ url, nombre }: { url?: string | null; nombre: st
     permitida = interna || imagen.protocol === 'https:' && imagen.hostname === 'res.cloudinary.com' && !imagen.username && !imagen.password && !imagen.port;
   } catch { /* La ausencia de foto muestra el icono. */ }
   return <span className="relative flex aspect-[3/4] w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-primary sm:w-[72px]">
-    {permitida && !fallida ? <Image unoptimized={interna} src={url!} alt={`Foto de ${nombre}`} fill sizes="(min-width: 640px) 72px, 64px" className="object-cover object-top" onError={() => setFallida(true)} /> : <Building2 className="h-6 w-6" aria-hidden="true" />}
+    {permitida && !fallida ? <Image unoptimized src={imagenCloudinary(url!, 144)} alt={`Foto de ${nombre}`} fill sizes="(min-width: 640px) 72px, 64px" className="object-cover object-top" onError={() => setFallida(true)} /> : <Building2 className="h-6 w-6" aria-hidden="true" />}
   </span>;
 }

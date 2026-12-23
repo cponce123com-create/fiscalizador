@@ -1,5 +1,6 @@
 'use server';
 
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -51,6 +52,7 @@ function aliasDe(formData: FormData): string[] {
 }
 
 function revalidar(): void {
+  vaciarCacheDatos();
   revalidatePath('/admin/catalogos');
   // El estado decide el monto considerado, así que la portada y las estadísticas
   // cambian con él. Son dinámicas, pero revalidarlas es barato y deja claro el alcance.

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { NavPublica } from '@/components/publico/nav-publica';
 import { CintaTitulares } from '@/components/publico/cinta-titulares';
 import { configuracionesPorMunicipalidad } from '@/services/portalService';

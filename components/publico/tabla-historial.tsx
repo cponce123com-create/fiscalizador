@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { Insignia } from '@/components/ui/data';
 import { formatearMonto } from '@/lib/utils';

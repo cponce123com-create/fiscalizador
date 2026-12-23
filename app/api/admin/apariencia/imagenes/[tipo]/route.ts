@@ -1,3 +1,4 @@
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { revalidatePath } from 'next/cache';
 import { requierePermiso, SinPermiso } from '@/lib/auth/session';
 import { respuestaDeError } from '@/lib/api/responses';
@@ -54,6 +55,7 @@ async function cambiar(request: Request, contexto: Contexto, borrar: boolean) {
     if (anterior?.publicId) {
       try { await retirarImagenPortal(anterior); } catch { aviso = 'El cambio se guardó, pero no se pudo retirar el recurso anterior de Cloudinary.'; }
     }
+    vaciarCacheDatos();
     revalidatePath('/', 'layout');
     revalidatePath('/admin/apariencia');
     return Response.json({ ok: true, url: imagen.url, aviso });

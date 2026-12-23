@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { serializarFiltros, type Filtros } from '@/lib/filtros';
 
 export function TipoRucRanking({ filtros, ruta }: { filtros: Filtros; ruta: '/' | '/ranking' }) {
