@@ -1443,7 +1443,7 @@ export type FilaMultiGestion = {
  * Con un único libro cargado no devuelve nada, y eso es correcto: no hay ningún
  * proveedor que aparezca en dos gestiones todavía.
  */
-export async function proveedoresMultiGestion(
+async function consultarProveedoresMultiGestion(
   minimoGestiones = 2,
 ): Promise<{ filas: FilaMultiGestion[]; maximoGestiones: number; totalProveedores: number }> {
   const [filas, resumen] = await Promise.all([
@@ -1524,3 +1524,4 @@ export async function proveedoresMultiGestion(
     totalProveedores: aNumero(resumen[0]?.total),
   };
 }
+export const proveedoresMultiGestion = conCache('proveedoresMultiGestion', consultarProveedoresMultiGestion);

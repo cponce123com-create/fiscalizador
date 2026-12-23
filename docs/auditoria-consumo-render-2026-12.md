@@ -2,20 +2,34 @@
 
 ## Qué se agotó
 
-El aviso de Render fue por **ancho de banda** (5 GB al mes en el plan gratuito), no por horas. Las
-dos cuotas se comparten entre todos los servicios gratuitos del espacio de trabajo.
+El aviso de Render fue por **ancho de banda** (5 GB al mes en el plan gratuito), no por horas.
+Fiscalizador es el único servicio de esa cuenta.
 
-## Qué encontró la auditoría en este repositorio
+## Por qué, si los datos están en Neon y las imágenes en Cloudinary
 
-`components/publico/contexto-local.tsx` (clima y dólar de la cabecera) consultaba `/api/contexto`
-sin fin: cada 15 minutos si todo iba bien y cada 35 segundos si faltaba un dato, también con la
-pestaña oculta. Eso impide que Render se suspenda y gasta **horas**. En ancho de banda pesa poco:
-unos 3 MB al día por pestaña abierta (respuesta de cerca de 1,2 KB).
+Neon y Cloudinary **guardan**; Render **entrega**. Todo lo que sale de Render hacia internet cuenta:
+las páginas, el JavaScript, las imágenes que pasan por él y las consultas que envía a Neon.
 
-El ancho de banda de Fiscalizador se iba en precargas de enlaces, logos y fotos de hasta 1200 px, y
-descargas de originales sin límite. Una primera visita a la portada pesaba 422 KB: harían falta unas
-11.500 al mes para agotar los 5 GB. Por eso es probable que el gasto principal esté en otro servicio
-del mismo espacio de trabajo. Se confirma en Render, en Metrics → Outbound Bandwidth de cada uno.
+1. **Fotos de proveedores.** Son privadas en Cloudinary, así que Render las descargaba y las volvía
+   a enviar, con hasta 1200 px, para mostrarlas a 72 px. Se guardaban solo 5 minutos en el navegador.
+2. **Bots.** Filtros, páginas, municipalidades y órdenes sueltas formaban miles de direcciones, y
+   `robots.txt` las permitía todas. Sin comprimir, cada página pesa unos 80 KB de media.
+3. **Precargas.** Entre 41 y 65 peticiones ocultas por página.
+4. **Consultas a Neon.** La portada enviaba 33 KB de SQL por visita (57 KB con sus precargas).
+5. **Sondeo del clima y el dólar.** Unos 3 MB al día por pestaña abierta. Gastaba sobre todo horas.
+
+El registro de Render no estaba disponible en esta auditoría: el reparto exacto entre visitas y bots
+no se conoce. Se ve en Metrics → Outbound Bandwidth y en Logs.
+
+| Medición con 20 fotos de prueba (103 KB de media) | Antes | Después |
+| --- | ---: | ---: |
+| Primera visita a la portada, móvil, hasta el final | 1482 KB | 560 KB |
+| `/prensa` después de la portada | 422 KB | 68 KB |
+| `/ranking` después de la portada | 448 KB | 115 KB |
+| SQL enviado a Neon por visita completa a la portada | 57 KB | 7 KB |
+| `/historial` sin comprimir | 954 KB | 112 KB |
+| Bot que respeta `robots.txt`, sin compresión | más de 3.000 páginas y 239 MB, con 6.695 por visitar | 282 páginas y 37 MB, completo |
+| Bot masivo identificado (GPTBot, AhrefsBot…) | página completa | 403 sin contenido |
 
 ## Medición
 
@@ -45,7 +59,8 @@ JavaScript y las demás lo reutilizan.
 | REN-04 | Migraciones en cada arranque en frío; sin base, el proceso terminaba y volvía a empezar | Se aplican una vez, al desplegar |
 | REN-05 | Fotos de hasta 1200 px para verse a 96 px, sin caché | Miniatura de 288 × 384 en memoria y un día de caché en el navegador |
 | REN-06 | Logos y portada pasaban por Render | Enlace directo a Cloudinary con reducción automática |
-| REN-07 | Rastreadores masivos y combinaciones infinitas de filtros | Reglas nuevas en `robots.txt` |
+| REN-07 | Rastreadores masivos y combinaciones infinitas de filtros | `robots.txt` cierra filtros y órdenes sueltas; `proxy.ts` rechaza a los masivos |
+| REN-10 | `/historial` enviaba el listado completo | Paginado |
 | REN-08 | Descarga de originales (hasta 10 MB) sin límite | Comparte el límite de exportaciones |
 | REN-09 | Cada cambio de documentación y cada actualización semanal compilaban | `buildFilter` y Dependabot mensual agrupado |
 | BD-01 | Estadísticas recalculadas en cada visita | Caché de 10 min, vaciada por cada edición del panel |

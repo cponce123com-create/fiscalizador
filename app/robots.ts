@@ -1,23 +1,16 @@
 import type { MetadataRoute } from 'next';
 
+import { RASTREADORES_MASIVOS } from '@/lib/rastreadores';
 import { urlDelSitio } from '@/lib/site';
-
-/**
- * Rastreadores masivos que no traen visitantes: herramientas SEO comerciales y
- * recolectores para entrenar modelos. Recorren miles de fichas y órdenes, mantienen
- * encendido Render y gastan su ancho de banda. Google, Bing, las vistas previas de
- * Facebook, WhatsApp y X, y los buscadores con IA que enlazan la fuente siguen permitidos.
- */
-const RASTREADORES_MASIVOS = [
-  'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'BLEXBot', 'DataForSeoBot', 'Barkrowler', 'PetalBot',
-  'Bytespider', 'Amazonbot', 'GPTBot', 'ClaudeBot', 'CCBot', 'meta-externalagent',
-];
 
 /**
  * Combinaciones de filtros y páginas: son infinitas y repiten lo que ya está en las
  * fichas del sitemap. `?municipalidad=` a solas sí se puede rastrear.
  */
-const PARAMETROS_SIN_RASTREO = ['pagina', 'porPagina', 'orden', 'direccion', 'texto', 'anio', 'mes', 'desde', 'hasta', 'gestion', 'tipoRuc', 'tipoOrden', 'estado', 'proveedor', 'minimo'];
+const PARAMETROS_SIN_RASTREO = ['pagina', 'porPagina', 'orden', 'direccion', 'texto', 'anio', 'mes', 'desde', 'hasta', 'gestion', 'tipoRuc', 'tipoOrden', 'estado', 'proveedor', 'minimo', 'year', 'month', 'tipo', 'page'];
+
+/** Preparan la vista previa al compartir: piden una sola página y necesitan poder verla. */
+const VISTAS_PREVIAS = ['facebookexternalhit', 'Twitterbot', 'WhatsApp', 'TelegramBot', 'LinkedInBot'];
 
 /**
  * `robots.txt`.
@@ -34,8 +27,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: ['/', '/api/public/portada-social', '/api/public/compartir/'],
-        disallow: ['/admin', '/api', '/buscar', ...PARAMETROS_SIN_RASTREO.map(p => `/*?*${p}=`)],
+        // Las órdenes sueltas son miles de páginas; las fichas de proveedor ya las listan.
+        disallow: ['/admin', '/api', '/buscar', '/ordenes/', ...PARAMETROS_SIN_RASTREO.map(p => `/*?*${p}=`)],
       },
+      { userAgent: VISTAS_PREVIAS, allow: '/', disallow: '/admin' },
       { userAgent: RASTREADORES_MASIVOS, disallow: '/' },
     ],
     sitemap: `${base}/sitemap.xml`,
