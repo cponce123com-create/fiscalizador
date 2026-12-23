@@ -1,8 +1,10 @@
 import NextAuth from 'next-auth';
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
 import { authConfig } from '@/auth.config';
 import { validarCallbackAdmin } from '@/lib/auth/callback-url';
 import { limitarCuerpo } from '@/lib/limitar-cuerpo';
+import { esRastreadorMasivo } from '@/lib/rastreadores';
 
 /**
  * Middleware de protección de rutas.
@@ -17,7 +19,7 @@ import { limitarCuerpo } from '@/lib/limitar-cuerpo';
 
 const { auth } = NextAuth(authConfig);
 
-export default auth((request) => {
+const protegerPanel = auth((request) => {
   const limite = limitarCuerpo(request);
   if (limite) return limite;
 
@@ -46,6 +48,20 @@ export default auth((request) => {
   return undefined;
 });
 
+const RUTA_PROTEGIDA = /^\/(?:api\/)?admin(?:\/|$)/;
+
+/**
+ * Rechaza primero a los rastreadores masivos: una respuesta vacía gasta unos bytes; una
+ * página, cientos de miles. La sesión solo se examina en el panel, para no añadir cookies
+ * ni trabajo a las páginas públicas.
+ */
+export default function proxy(request: NextRequest, evento: NextFetchEvent) {
+  if (esRastreadorMasivo(request.headers.get('user-agent'))) return new Response(null, { status: 403 });
+  if (!RUTA_PROTEGIDA.test(request.nextUrl.pathname)) return NextResponse.next();
+  return (protegerPanel as unknown as (request: NextRequest, evento: NextFetchEvent) => Promise<Response | undefined>)(request, evento);
+}
+
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/api/admin/:path*'],
+  // Todo menos los archivos estáticos y robots.txt, que el rastreador debe poder leer.
+  matcher: ['/((?!_next/|favicon.ico|robots.txt).*)'],
 };

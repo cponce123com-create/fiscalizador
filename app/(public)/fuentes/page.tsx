@@ -70,9 +70,9 @@ export default async function Fuentes({ searchParams }: { searchParams: Promise<
                   <div><dt className="text-xs text-muted-foreground">Filas excluidas</dt><dd className="font-semibold tabular-nums">{b.excludedRows}</dd></div>
                 </dl>
                 {importado ? <div className="flex flex-wrap gap-3 text-sm">
-                  <Link className="inline-flex items-center gap-2 font-medium text-primary underline" href={`/api/public/libros/${b.id}?formato=xlsx`}><Download className="h-4 w-4" aria-hidden="true" />Extracto Excel</Link>
-                  <Link className="underline" href={`/api/public/libros/${b.id}`}>Extracto CSV</Link>
-                  {publicados.has(claveOriginal(b.id)) ? <Link className="underline" href={`/api/public/libros/${b.id}/original`}>Libro original</Link> : null}
+                  <Link className="inline-flex items-center gap-2 font-medium text-primary underline" rel="nofollow" href={`/api/public/libros/${b.id}?formato=xlsx`}><Download className="h-4 w-4" aria-hidden="true" />Extracto Excel</Link>
+                  <Link className="underline" rel="nofollow" href={`/api/public/libros/${b.id}`}>Extracto CSV</Link>
+                  {publicados.has(claveOriginal(b.id)) ? <Link className="underline" rel="nofollow" href={`/api/public/libros/${b.id}/original`}>Libro original</Link> : null}
                 </div> : <p className="text-xs text-muted-foreground">El extracto estará disponible cuando termine la importación.</p>}
                 {b.sourceUrl ? <a href={b.sourceUrl} rel="noopener noreferrer" target="_blank" className="text-sm underline">Consultar fuente en Transparencia</a> : null}
                 <details className="mt-auto border-t border-border pt-3 text-xs text-muted-foreground"><summary className="cursor-pointer">Procedencia y detalles del libro</summary><div className="mt-2 flex flex-col gap-2">
