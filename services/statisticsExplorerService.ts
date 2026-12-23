@@ -1,3 +1,4 @@
+import { conCache } from '@/lib/cache-datos';
 import { prisma } from '@/lib/prisma';
 import { decimalMonetario } from '@/lib/decimal';
 import { MUNICIPALIDAD_DEFAULT_ID } from '@/lib/municipalidad';
@@ -14,7 +15,7 @@ export type EstadisticaEtapa = {
 /** Una lectura de las órdenes vigentes de las últimas tres gestiones iniciadas.
  * Los cortes temporales usan fecha de emisión, no fecha de importación.
  */
-export async function estadisticasPorEtapa(
+async function consultarEstadisticasPorEtapa(
   municipalityId = MUNICIPALIDAD_DEFAULT_ID,
 ): Promise<EstadisticaEtapa[]> {
   const configuracion = await configuracionComparacion(municipalityId);
@@ -98,3 +99,4 @@ export async function estadisticasPorEtapa(
   `;
   return filas.map(f => ({ ...f, considerado: decimalMonetario(f.considerado), anulado: decimalMonetario(f.anulado) }));
 }
+export const estadisticasPorEtapa = conCache('estadisticasPorEtapa', consultarEstadisticasPorEtapa);

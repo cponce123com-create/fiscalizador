@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Info, Tags } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import {
   accionActualizarEtiqueta,

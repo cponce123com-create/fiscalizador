@@ -1,3 +1,4 @@
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { revalidatePath } from 'next/cache';
 import { esquemaPublicacionProveedor, fuentePublica, datoProveedorPublicado } from '@/lib/supplier-profile';
 import { requierePermiso, SinPermiso } from '@/lib/auth/session';
@@ -66,6 +67,7 @@ async function cambiarFoto(request: Request, { params }: Contexto, operacion: 's
     });
     nueva = null; // El archivo nuevo ya pertenece a la ficha confirmada.
     if (anterior.anterior) { try { await retirarFotoPrivada(anterior.anterior); } catch { /* La ficha ya está guardada. */ } }
+    vaciarCacheDatos();
     revalidatePath('/', 'layout');
     revalidatePath(`/admin/proveedores/${id}`);
     return Response.json({ ok: true, publicada: anterior.publicada });

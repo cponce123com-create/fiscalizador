@@ -1,5 +1,6 @@
 'use server';
 
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -58,6 +59,7 @@ export async function accionGuardarMunicipalidad(
     });
 
     await guardarMunicipalidad({ ...datos, categoria: datos.categoria as CategoriaEntidadPublica, userId: usuario.id });
+    vaciarCacheDatos();
     revalidatePath('/', 'layout');
     revalidatePath('/admin/municipalidades');
     revalidatePath('/admin/importar');

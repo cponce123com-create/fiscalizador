@@ -1,3 +1,4 @@
+import { conCache } from '@/lib/cache-datos';
 import { Prisma } from '@/lib/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { decimalMonetario } from '@/lib/decimal';
@@ -5,7 +6,7 @@ import { catalogoPrensa, posicionPrensa, type ResumenPrensa } from '@/lib/prensa
 import { MUNICIPALIDAD_DEFAULT_ID } from '@/lib/municipalidad';
 
 /** Un cruce por RUC exacto; no fusiona homónimos ni atribuye órdenes de empresas a personas. */
-export async function contratacionesPrensa(catalogo: readonly { ruc: string; nombre: string }[] = catalogoPrensa, municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<ResumenPrensa> {
+async function consultarContratacionesPrensa(catalogo: readonly { ruc: string; nombre: string }[] = catalogoPrensa, municipalityId = MUNICIPALIDAD_DEFAULT_ID): Promise<ResumenPrensa> {
   if (!catalogo.length) return { filas: [], conOrdenes: 0, ordenes: 0, considerado: '0.00' };
   const rucs = [...new Set(catalogo.map(p => p.ruc))];
   const agregados = await prisma.$queryRaw<Array<{
@@ -64,3 +65,4 @@ export async function contratacionesPrensa(catalogo: readonly { ruc: string; nom
     considerado: filas.reduce((suma, f) => suma.plus(f.considerado), new Prisma.Decimal(0)).toFixed(2),
   };
 }
+export const contratacionesPrensa = conCache('contratacionesPrensa', consultarContratacionesPrensa);

@@ -1,7 +1,7 @@
 import { BusquedaEnVivo } from '@/components/publico/busqueda-en-vivo';
 import type { Metadata } from 'next';
 import { Info, Search, UserRoundPlus, Users } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import {
   accionActualizarPersona,

@@ -1,5 +1,6 @@
 'use server';
 
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { revalidatePath } from 'next/cache';
 import type { EstadoFormulario } from '@/components/admin/formulario-accion';
 import { mensajeDeErrorDeAccion } from '@/lib/api/responses';
@@ -19,6 +20,7 @@ export async function guardarApariencia(_estado: EstadoFormulario, form: FormDat
       await tx.appSetting.upsert({ where: { key }, create: { key, value: datos }, update: { value: datos } });
       await registrarAuditoria(tx, { userId: usuario.id, action: 'CHANGE_SETTINGS', entity: 'AppSetting', entityId: key, metadata: { ...datos, municipalityId } });
     });
+    vaciarCacheDatos();
     revalidatePath('/', 'layout');
     revalidatePath('/admin/apariencia');
     return { ok: 'Apariencia y titular guardados.', error: null };

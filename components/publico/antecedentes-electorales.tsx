@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 export type AntecedenteElectoral = { id: string; electionYear: number; position: string; organization: string; mayorCandidate: string; municipality: string; termStart: number; termEnd: number; listPosition?: number | null; registrationStatus?: string | null; preliminaryOutcome?: string | null; preliminarySource?: string | null; result: string; source: string; sourceUrl: string };
 export function AntecedentesElectorales({ registros }: { registros: AntecedenteElectoral[] }) {

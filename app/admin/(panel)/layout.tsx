@@ -1,5 +1,5 @@
 import { ShieldCheck } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { redirect } from 'next/navigation';
 
 import { cerrarSesion } from '@/app/admin/actions';

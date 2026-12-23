@@ -6,14 +6,14 @@ import { urlDelSitio } from '@/lib/site';
 /**
  * `sitemap.xml`.
  *
- * Incluye las páginas fijas del portal y una entrada por proveedor. Se regenera cada
- * hora: los listados cambian con las importaciones, pero un buscador no necesita verlo
+ * Incluye las páginas fijas del portal y una entrada por proveedor. Se regenera una vez al
+ * día: los listados cambian con las importaciones, pero un buscador no necesita verlo
  * al segundo.
  *
  * Si algún día hubiera más de 50.000 proveedores habría que partirlo en varios sitemaps:
  * es el tope del formato.
  */
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 /** Rutas públicas, con su prioridad relativa. */
 const RUTAS_FIJAS = [

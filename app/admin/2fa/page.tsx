@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ShieldCheck } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { redirect } from 'next/navigation';
 import * as QRCode from 'qrcode';
 

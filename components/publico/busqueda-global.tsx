@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Building2, CheckCircle, Clock, Loader, Search, SearchX, Sparkles } from 'lucide-react';
 import type { ResultadoBusquedaGlobal } from '@/lib/busqueda-global';
 import { formatearMonto } from '@/lib/utils';

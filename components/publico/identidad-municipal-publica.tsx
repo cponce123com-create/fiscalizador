@@ -1,10 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { useSearchParams } from 'next/navigation';
 import { ArrowUpRight, BookOpenCheck, Database, Mail, MapPin, ShieldCheck } from 'lucide-react';
 
+import { esCloudinary, imagenCloudinary } from '@/lib/imagen-cloudinary';
 import type { MunicipalidadActiva } from '@/lib/municipalidad';
 
 type ConfigIdentidad = {
@@ -26,6 +27,12 @@ function municipalidadSeleccionada(municipalidades: MunicipalidadActiva[], slug:
   };
 }
 
+/** El logo de Cloudinary llega directo al navegador; el escudo local pasa por Next.js. */
+function imagenDeMarca(logo: string | null | undefined) {
+  const src = logo || '/identidad/escudo-san-ramon.webp';
+  return { src: imagenCloudinary(src, 128), unoptimized: esCloudinary(src) };
+}
+
 function conMunicipalidad(href: string, slug: string | null) {
   if (!slug || slug === 'san-ramon') return href;
   const [ruta, fragmento] = href.split('#', 2);
@@ -42,7 +49,7 @@ export function MarcaPublica({ configuraciones, municipalidades }: { configuraci
   return (
     <Link href={conMunicipalidad('/', slug)} className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
       <Image
-        src={config?.logo || '/identidad/escudo-san-ramon.webp'}
+        {...imagenDeMarca(config?.logo)}
         alt={config?.logo ? `Logo del portal de ${municipalidad.nombreCorto}` : `Escudo de ${municipalidad.nombreCorto}`}
         width={52}
         height={54}
@@ -71,7 +78,7 @@ export function PiePublico({ configuraciones, municipalidades }: { configuracion
         <section aria-labelledby="pie-marca" className="max-w-2xl">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white p-2 shadow-lg shadow-black/15">
-              <Image src={config?.logo || '/identidad/escudo-san-ramon.webp'} alt="" width={52} height={54} className="h-full w-full object-contain" />
+              <Image {...imagenDeMarca(config?.logo)} alt="" width={52} height={54} className="h-full w-full object-contain" />
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[.22em] text-emerald-300">Vigilancia ciudadana · Selva Central</p>

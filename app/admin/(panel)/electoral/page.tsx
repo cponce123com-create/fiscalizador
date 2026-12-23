@@ -1,5 +1,5 @@
 import { buscarNombre } from '@/lib/busqueda-nombres';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { prisma } from '@/lib/prisma';
 import { requierePermiso } from '@/lib/auth/session';
 import { puede } from '@/lib/auth/permissions';

@@ -1,3 +1,4 @@
+import { vaciarCacheDatos } from '@/lib/cache-datos';
 import { decimalMonetario } from '@/lib/decimal';
 import { Prisma } from '@/lib/generated/prisma/client';
 import type { ProveedorGlobal, ResultadoBusquedaGlobal } from '@/lib/busqueda-global';
@@ -21,11 +22,15 @@ type FilaGlobal = {
 
 const CACHE_MS = 30_000;
 const CACHE_MAXIMO = 100;
-const cacheBusqueda = new Map<string, { vence: number; resultado: ResultadoBusquedaGlobal }>();
+// En `globalThis`: la ruta que importa libros y la que busca pueden cargar copias
+// distintas de este módulo, y vaciar una no vaciaría la otra.
+const proceso = globalThis as typeof globalThis & { fiscalizadorBusquedaV1?: Map<string, { vence: number; resultado: ResultadoBusquedaGlobal }> };
+const cacheBusqueda = proceso.fiscalizadorBusquedaV1 ??= new Map();
 
 /** Se llama después de una importación o eliminación para no servir agregados anteriores. */
 export function invalidarCacheBusquedaGlobal(): void {
   cacheBusqueda.clear();
+  vaciarCacheDatos();
 }
 
 function leerCache(clave: string): ResultadoBusquedaGlobal | null {

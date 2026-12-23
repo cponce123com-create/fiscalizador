@@ -1,6 +1,6 @@
 'use client';
 
-import Link, { type LinkProps } from 'next/link';
+import Link, { type LinkProps } from '@/components/ui/enlace';
 import { useSearchParams } from 'next/navigation';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 

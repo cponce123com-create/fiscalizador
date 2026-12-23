@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Download, ExternalLink, CalendarDays } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Boton } from '@/components/ui/button';
 import { enlacesAnualesSeace, MUNICIPIO_SEACE, RUC_SEACE } from '@/lib/descargas-seace';
 import { SEACE_EXTENSION_ID } from '@/lib/seace-extension-id';

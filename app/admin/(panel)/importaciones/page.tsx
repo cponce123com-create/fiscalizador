@@ -1,7 +1,7 @@
 import { ESTADOS_IMPORTADOS } from '@/lib/source-books';
 import type { Metadata } from 'next';
 import { FileSpreadsheet, Info } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { accionEliminarImportacion, accionPublicarOriginal, accionEliminarTodasImportaciones } from '@/app/admin/importaciones/actions';
 import { FormularioAccion } from '@/components/admin/formulario-accion';

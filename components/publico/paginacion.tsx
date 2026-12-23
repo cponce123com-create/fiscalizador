@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { serializarFiltros } from '@/lib/filtros';
 import type { Filtros } from '@/lib/filtros';

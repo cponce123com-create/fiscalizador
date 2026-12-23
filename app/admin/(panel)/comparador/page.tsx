@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { CheckCircle2, Circle, SearchCheck, ShieldAlert } from 'lucide-react';
 
 import { accionMarcarRevisionComparador } from '@/app/admin/comparador/actions';

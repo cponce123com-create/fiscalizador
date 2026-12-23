@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { formatearFecha, formatearMonto } from '@/lib/utils';
 import type { ContratacionPrensa } from '@/lib/prensa';
 import { FotoProveedor } from './foto-proveedor';

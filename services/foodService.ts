@@ -1,3 +1,4 @@
+import { conCache } from '@/lib/cache-datos';
 import { Prisma } from '@/lib/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import { decimalMonetario } from '@/lib/decimal';
@@ -14,7 +15,7 @@ const descripcion = Prisma.sql`' ' || trim(regexp_replace(translate(lower(coales
 const coincide = Prisma.sql`${descripcion} ~ ${patronAlimentacion} AND ${descripcion} !~ ${patronExclusionAlimentacion}`;
 
 /** Las últimas tres gestiones iniciadas; los periodos futuros no desplazan la comparación. */
-export async function gastoAlimentacionPorGestion(
+async function consultarGastoAlimentacionPorGestion(
   municipalityId = MUNICIPALIDAD_DEFAULT_ID,
 ): Promise<GastoAlimentacionGestion[]> {
   const configuracion = await configuracionComparacion(municipalityId);
@@ -61,6 +62,7 @@ export async function gastoAlimentacionPorGestion(
   `;
   return filas.map(f => ({ ...f, considerado: decimalMonetario(f.considerado) }));
 }
+export const gastoAlimentacionPorGestion = conCache('gastoAlimentacionPorGestion', consultarGastoAlimentacionPorGestion);
 
 /** Mismo criterio que la tarjeta: permite auditar cada orden que forma la comparación. */
 export async function listarOrdenesAlimentacion(filtros: Filtros): Promise<ResultadoPaginado<FilaOrdenListado>> {

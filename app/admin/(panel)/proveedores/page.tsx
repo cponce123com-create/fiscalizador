@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { requierePermiso } from '@/lib/auth/session';
 import { leerFiltros } from '@/lib/filtros';
 import { dniDesdeRuc } from '@/lib/supplier-profile';

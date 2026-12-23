@@ -3,11 +3,15 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: America/Lima
     open-pull-requests-limit: 5
+    # Un solo PR al mes para lo menor: cada fusión compila y gasta minutos de Render.
+    # Las de seguridad no esperan al mes si «Dependabot security updates» está activo en GitHub.
+    groups:
+      menores:
+        update-types: [minor, patch]
     labels:
       - dependencies
     commit-message:
@@ -16,8 +20,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: America/Lima
     labels:
@@ -29,8 +32,7 @@ updates:
   - package-ecosystem: pip
     directory: /scrapers
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "09:00"
       timezone: America/Lima
     labels:

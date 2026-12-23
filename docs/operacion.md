@@ -23,7 +23,7 @@ un chat o en un registro) o por higiene periódica.
    - `DIRECT_URL` → host **sin** `-pooler` (lo usan las migraciones).
 3. Guardar. Render redespliega solo al cambiar variables de entorno.
 4. Verificar:
-   - `curl -s https://<host>/api/health` → `{"ok":true,"base":"accesible"}`.
+   - `curl -s 'https://<host>/api/health?detalle=1'` → `{"ok":true,"base":"accesible"}`.
    - Iniciar sesión en `/admin/login`.
    - `npm run db:status` (o `npx prisma migrate status`) contra la base nueva.
 
@@ -85,7 +85,7 @@ Se restaura **en una rama nueva** y se verifica antes de apuntar el portal a ell
    Contrastar con lo que se esperaba.
 4. Si la restauración es correcta, **cambiar `DATABASE_URL` y `DIRECT_URL` en Render** a la
    rama restaurada (o promoverla como principal desde Neon).
-5. Verificar `/api/health`, el login y una página pública con datos.
+5. Verificar `/api/health?detalle=1`, el login y una página pública con datos.
 
 > Si la rama restaurada quedó en un estado **anterior** a alguna migración, al apuntar el
 > portal a ella hay que aplicar las migraciones pendientes: `npm run db:deploy` (usa
@@ -103,7 +103,7 @@ archivo temporal aislado y lo elimina al finalizar.
 
 ## 4. Comprobaciones después de un despliegue
 
-1. `/api/health` → 200 y `{"ok":true,"base":"accesible"}`.
+1. `/api/health?detalle=1` → 200 y `{"ok":true,"base":"accesible"}`.
 2. `/` → 200 y con cifras (no vacía).
 3. `/robots.txt` y `/sitemap.xml` → 200 y con la URL pública correcta.
 4. En los registros de arranque, que **no** aparezca `ETIMEDOUT` ni un `No se pudo
@@ -219,13 +219,13 @@ cuenta activa, con contraseña ya cambiada y sin factor existente; no permite
 sustituirlo. Si se pierde el factor, se utiliza el procedimiento de rescate por
 CLI `--reset-2fa`, que revoca las sesiones antes de permitir una nueva alta.
 
-## Arranque con migraciones pendientes
+## Migraciones al desplegar
 
-`npm start` ejecuta `npm run db:deploy` antes de iniciar Next.js. El comando usa la versión de Prisma instalada en el proyecto y `DIRECT_URL`. Si falta configuración, conexión o una migración falla, Next.js no arranca: no se sirve una aplicación cuyo esquema está incompleto. Las migraciones ya aplicadas no se vuelven a ejecutar.
+En Render, `npm run build` ejecuta `npm run db:deploy` al terminar de compilar (`scripts/migrar-al-desplegar.mjs`), con la versión de Prisma del proyecto y `DIRECT_URL`. Si la migración falla, el despliegue se cancela y sigue en línea la versión anterior. Las migraciones ya aplicadas no se vuelven a ejecutar. `npm start` ya no las aplica: en Render Free eso ocurría cada vez que el servicio despertaba.
 
-El `preDeployCommand` de Render sigue siendo útil, pero el servicio también queda protegido cuando fue creado manualmente y esa configuración del blueprint no se aplicó. `DIRECT_URL` y `DATABASE_URL` deben apuntar a la misma base de datos; la primera es la conexión directa para migraciones y la segunda puede usar pooling.
+El Build Command del panel de Render debe terminar en `npm run build`; el registro del despliegue muestra «Aplicando migraciones». `DIRECT_URL` y `DATABASE_URL` deben apuntar a la misma base de datos; la primera es la conexión directa para migraciones y la segunda puede usar pooling.
 
-Para recuperar un despliegue existente con errores `P2022`, columnas `isCurrent`/`requiresReview` ausentes o la vista `CurrentOrder` faltante: ejecutar `npm run db:deploy` en la Shell del servicio y comprobar `npm run db:status`; después reiniciar. Si la Shell no está disponible, configurar temporalmente Start Command como `npm run db:deploy && npm start` y volver a desplegar. Cuando el servicio usa esta versión, basta con `npm start`. Revisar el error de la migración si el arranque se detiene, antes de intentar otra intervención en la base.
+Para recuperar un despliegue existente con errores `P2022`, columnas `isCurrent`/`requiresReview` ausentes o la vista `CurrentOrder` faltante: ejecutar `npm run db:deploy` en la Shell del servicio y comprobar `npm run db:status`; después reiniciar. Si la Shell no está disponible, configurar temporalmente Start Command como `npm run db:deploy && npm start` y volver a desplegar. Después, devolverlo a `npm start`. Revisar el error de la migración si el arranque se detiene, antes de intentar otra intervención en la base.
 
 
 ## Separación de entornos y publicación (07/10/2026)

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { Sparkles, ArrowUpRight, LoaderCircle } from 'lucide-react';
 import type { ResultadoIA } from '@/lib/ia';
 import { formatearMonto } from '@/lib/utils';

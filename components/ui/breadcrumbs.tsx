@@ -1,5 +1,5 @@
 import { ChevronRight, Home } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 type BreadcrumbItem = {
   label: string;

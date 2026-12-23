@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { LoaderCircle, Search, X } from 'lucide-react';
 import { serializarFiltros, type Filtros } from '@/lib/filtros';
 import { destinoBusquedaProveedores, ESPERA_BUSQUEDA_PROVEEDORES } from '@/lib/busqueda-proveedores';

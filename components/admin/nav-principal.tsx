@@ -13,7 +13,7 @@ import {
   SearchCheck,
   type LucideIcon,
 } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/utils';

@@ -1,6 +1,6 @@
 import { BusquedaEnVivo } from '@/components/publico/busqueda-en-vivo';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/ui/enlace';
 
 import { hayFiltrosActivos, serializarFiltros } from '@/lib/filtros';
 import type { Filtros } from '@/lib/filtros';

@@ -1,10 +1,11 @@
+import { conCache } from '@/lib/cache-datos';
 import { prisma } from '@/lib/prisma';
 import { cache } from 'react';
 import { clavePortal, configuracionPorDefecto, esquemaPortal, type ConfiguracionPortal } from '@/lib/portal-settings';
 import { claveImagenPortal, esquemaImagenPortal, TIPOS_IMAGEN_PORTAL } from '@/lib/portal-images';
 import { MUNICIPALIDAD_DEFAULT_ID, type MunicipalidadActiva } from '@/lib/municipalidad';
 
-export const leerConfiguracionPortal = cache(async function leerConfiguracionPortal(municipalityId = MUNICIPALIDAD_DEFAULT_ID) {
+export const leerConfiguracionPortal = cache(conCache('leerConfiguracionPortal', async function leerConfiguracionPortal(municipalityId: string = MUNICIPALIDAD_DEFAULT_ID) {
   const registro = await prisma.appSetting.findUnique({ where: { key: clavePortal(municipalityId) } });
   const resultado = esquemaPortal.safeParse(registro?.value);
   const config = resultado.success ? resultado.data : configuracionPorDefecto();
@@ -26,9 +27,9 @@ export const leerConfiguracionPortal = cache(async function leerConfiguracionPor
     else config[tipo] = imagen.data.url;
   }
   return config;
-});
+}));
 
-export async function configuracionesPorMunicipalidad(municipalidades: MunicipalidadActiva[]): Promise<Record<string, ConfiguracionPortal>> {
+async function consultarConfiguracionesPorMunicipalidad(municipalidades: MunicipalidadActiva[]): Promise<Record<string, ConfiguracionPortal>> {
   if (municipalidades.length === 0) return {};
 
   // La cabecera necesita las configuraciones de todas las entidades para poder
@@ -64,3 +65,4 @@ export async function configuracionesPorMunicipalidad(municipalidades: Municipal
     return [municipalidad.slug, config];
   }));
 }
+export const configuracionesPorMunicipalidad = conCache('configuracionesPorMunicipalidad', consultarConfiguracionesPorMunicipalidad);
